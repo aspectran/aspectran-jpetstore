@@ -24,15 +24,15 @@ import app.jpetstore.order.domain.Item;
 import app.jpetstore.order.domain.Order;
 import app.jpetstore.order.domain.Sequence;
 import com.aspectran.core.component.bean.annotation.Autowired;
-import com.aspectran.core.component.bean.annotation.Bean;
 import com.aspectran.core.component.bean.annotation.Component;
-import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionFactory;
+import com.aspectran.mybatis.tx.SqlSessionTransactionTemplate;
+import com.aspectran.mybatis.tx.TransactionDefinition;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.LongSupplier;
 
 /**
@@ -49,7 +49,9 @@ public class OrderService {
 
     private final LineItemMapper.Dao lineItemDao;
 
-    private final SqlSessionFactory sqlSessionFactory;
+    private final SequenceMapper.Dao sequenceDao;
+
+    private final SqlSessionTransactionTemplate txTemplate;
 
     private final Object sequenceLock = new Object();
 
@@ -57,11 +59,13 @@ public class OrderService {
     public OrderService(ItemMapper.Dao itemDao,
                         OrderMapper.Dao orderDao,
                         LineItemMapper.Dao lineItemDao,
-                        SqlSessionFactory sqlSessionFactory) {
+                        SequenceMapper.Dao sequenceDao,
+                        SqlSessionTransactionTemplate txTemplate) {
         this.itemDao = itemDao;
         this.orderDao = orderDao;
         this.lineItemDao = lineItemDao;
-        this.sqlSessionFactory = sqlSessionFactory;
+        this.sequenceDao = sequenceDao;
+        this.txTemplate = txTemplate;
     }
 
     /**
@@ -133,22 +137,20 @@ public class OrderService {
      * @return the next id
      */
     public int getNextId(String name) {
-        int nextId;
         synchronized (sequenceLock) {
-            try (SqlSession sqlSession = sqlSessionFactory.openSession()) {
-                SequenceMapper sequenceMapper = sqlSession.getMapper(SequenceMapper.class);
-                Sequence sequence = sequenceMapper.getSequence(new Sequence(name, -1));
+            Integer nextId = txTemplate.execute(TransactionDefinition.requiresNew(), status -> {
+                Sequence sequence = sequenceDao.getSequence(new Sequence(name, -1));
                 if (sequence == null) {
                     throw new RuntimeException(
                             "Error: A null sequence was returned from the database (could not get next " + name + " sequence)");
                 }
-                nextId = sequence.getNextId();
-                Sequence parameterObject = new Sequence(name, nextId + 1);
-                sequenceMapper.updateSequence(parameterObject);
-                sqlSession.commit();
-            }
+                int id = sequence.getNextId();
+                Sequence parameterObject = new Sequence(name, id + 1);
+                sequenceDao.updateSequence(parameterObject);
+                return id;
+            });
+            return Objects.requireNonNull(nextId, "Failed to resolve next sequence id");
         }
-        return nextId;
     }
 
 }

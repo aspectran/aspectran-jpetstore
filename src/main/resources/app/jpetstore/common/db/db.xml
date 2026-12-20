@@ -21,4 +21,6 @@
         </property>
     </bean>
 
+    <bean id="sqlSessionTransactionTemplate" class="com.aspectran.mybatis.tx.SqlSessionTransactionTemplate"/>
+
 </aspectran>
