@@ -30,6 +30,8 @@ import com.aspectran.core.component.bean.annotation.Dispatch;
 import com.aspectran.core.component.bean.annotation.Redirect;
 import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
+import com.aspectran.mybatis.tx.SqlSessionTransactionTemplate;
+import com.aspectran.mybatis.tx.TransactionDefinition;
 import com.aspectran.utils.ExceptionUtils;
 import com.aspectran.utils.StringUtils;
 import com.aspectran.web.support.http.HttpStatusSetter;
@@ -54,13 +56,17 @@ public class AccountActivity {
 
     public UserSessionHolder userSessionHolder;
 
+    private final SqlSessionTransactionTemplate txTemplate;
+
     @Autowired
     public AccountActivity(AccountService accountService,
                            CatalogService catalogService,
-                           UserSessionHolder userSessionHolder) {
+                           UserSessionHolder userSessionHolder,
+                           SqlSessionTransactionTemplate txTemplate) {
         this.accountService = accountService;
         this.catalogService = catalogService;
         this.userSessionHolder = userSessionHolder;
+        this.txTemplate = txTemplate;
     }
 
     @Request("/account/newAccountForm")
@@ -160,21 +166,36 @@ public class AccountActivity {
                        String username,
                        String password,
                        String referer) {
-        Account account = accountService.getAccount(username, password);
-        if (account == null) {
-            translet.redirect("/account/signonForm?retry=true");
-        } else {
+        SignonData signonData = txTemplate.execute(TransactionDefinition.readOnly(), status -> {
+            Account account = accountService.getAccount(username, password);
+            if (account == null) {
+                return null;
+            }
             account.setPassword(null);
             List<Product> products = catalogService.getProductListByCategory(account.getFavouriteCategoryId());
-            UserSession userSession = userSessionHolder.get();
-            userSession.setAccount(account);
-            userSession.setProducts(products);
+            return new SignonData(account, products);
+        });
+        if (signonData == null) {
+            translet.redirect("/account/signonForm?retry=true");
+        } else {
+            UserSession userSession = userSessionHolder.get(false);
+            if (translet.hasSessionAdapter() && translet.getSessionAdapter().getId() != null) {
+                translet.getSessionAdapter().changeSessionId();
+            }
+            if (userSession == null) {
+                userSession = new UserSession();
+            }
+            userSession.setAccount(signonData.account());
+            userSession.setProducts(signonData.products());
             userSession.setAuthenticated(true);
             userSessionHolder.save(userSession);
             if (StringUtils.hasLength(referer)) {
                 translet.redirect(referer);
             }
         }
+    }
+
+    private record SignonData(Account account, List<Product> products) {
     }
 
     /**

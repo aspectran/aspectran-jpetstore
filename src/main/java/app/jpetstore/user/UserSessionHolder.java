@@ -29,6 +29,10 @@ public class UserSessionHolder implements ActivityContextAware {
 
     public static final String USER_SESSION_KEY = "user";
 
+    private static final int LOCK_STRIPES = 64;
+
+    private final Object[] sessionLocks = createSessionLocks();
+
     private ActivityContext context;
 
     @NonNull
@@ -47,15 +51,22 @@ public class UserSessionHolder implements ActivityContextAware {
     }
 
     public UserSession get(boolean create) {
+        SessionAdapter sessionAdapter = getSessionAdapter();
         try {
-            UserSession userSession = getSessionAdapter().getAttribute(USER_SESSION_KEY);
+            UserSession userSession = sessionAdapter.getAttribute(USER_SESSION_KEY);
             if (userSession == null && create) {
-                synchronized (USER_SESSION_KEY) {
-                    userSession = getSessionAdapter().getAttribute(USER_SESSION_KEY);
-                    if (userSession == null) {
-                        userSession = new UserSession();
-                        save(userSession);
+                String sessionId = sessionAdapter.getId();
+                if (sessionId != null) {
+                    synchronized (getSessionLock(sessionId)) {
+                        userSession = sessionAdapter.getAttribute(USER_SESSION_KEY);
+                        if (userSession == null) {
+                            userSession = new UserSession();
+                            sessionAdapter.setAttribute(USER_SESSION_KEY, userSession);
+                        }
                     }
+                } else {
+                    userSession = new UserSession();
+                    sessionAdapter.setAttribute(USER_SESSION_KEY, userSession);
                 }
             }
             return userSession;
@@ -63,13 +74,26 @@ public class UserSessionHolder implements ActivityContextAware {
             // Exception that can occur if the UserSession class changes during development.
             if (create) {
                 UserSession userSession = new UserSession();
-                save(userSession);
+                sessionAdapter.setAttribute(USER_SESSION_KEY, userSession);
                 return userSession;
             } else {
                 expire();
                 return null;
             }
         }
+    }
+
+    private static Object @NonNull [] createSessionLocks() {
+        Object[] locks = new Object[LOCK_STRIPES];
+        for (int i = 0; i < LOCK_STRIPES; i++) {
+            locks[i] = new Object();
+        }
+        return locks;
+    }
+
+    @NonNull
+    private Object getSessionLock(@NonNull String sessionId) {
+        return sessionLocks[(sessionId.hashCode() & 0x7fffffff) % LOCK_STRIPES];
     }
 
     public void save(UserSession userSession) {
