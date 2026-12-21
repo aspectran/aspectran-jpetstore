@@ -18,7 +18,6 @@ package app.jpetstore.order;
 import app.jpetstore.account.domain.Account;
 import app.jpetstore.cart.domain.Cart;
 import app.jpetstore.cart.service.CartService;
-import app.jpetstore.common.pagination.PageInfo;
 import app.jpetstore.common.validation.BeanValidator;
 import app.jpetstore.order.domain.Order;
 import app.jpetstore.order.service.OrderService;
@@ -32,6 +31,7 @@ import com.aspectran.core.component.bean.annotation.ParamItem;
 import com.aspectran.core.component.bean.annotation.Redirect;
 import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
+import com.aspectran.mybatis.pagination.PageQuery;
 import com.aspectran.utils.StringUtils;
 import com.aspectran.web.support.http.HttpStatusSetter;
 
@@ -72,24 +72,30 @@ public class OrderActivity {
     @Action("orderList")
     public List<Order> listOrders(Translet translet, String startDate, String endDate) {
         Account account = userSessionHolder.get().getAccount();
-        PageInfo pageInfo = PageInfo.of(translet, 10)
+        PageQuery pageQuery = PageQuery.of(translet, 10)
                 .withParam("username", account.getUsername());
         if (StringUtils.hasText(startDate)) {
             try {
                 LocalDate start = LocalDate.parse(startDate);
-                pageInfo.withParam("orderDateFrom", Timestamp.valueOf(start.atStartOfDay()));
+                pageQuery.withParam("orderDateFrom", Timestamp.valueOf(start.atStartOfDay()));
             } catch (DateTimeParseException ignored) {
             }
         }
         if (StringUtils.hasText(endDate)) {
             try {
                 LocalDate end = LocalDate.parse(endDate);
-                pageInfo.withParam("orderDateTo", Timestamp.valueOf(end.atTime(LocalTime.MAX)));
+                pageQuery.withParam("orderDateTo", Timestamp.valueOf(end.atTime(LocalTime.MAX)));
             } catch (DateTimeParseException ignored) {
             }
         }
-        translet.setAttribute("pageInfo", pageInfo);
-        return orderService.getOrdersByUsername(pageInfo);
+        List<Order> orders = orderService.getOrdersByUsername(pageQuery);
+        if (orders.isEmpty() && pageQuery.getNumber() > 1 && pageQuery.getTotalPages() > 0) {
+            pageQuery = PageQuery.of(pageQuery.getTotalPages(), pageQuery.getSize())
+                    .withParams(pageQuery.getParams());
+            orders = orderService.getOrdersByUsername(pageQuery);
+        }
+        translet.setAttribute("pageInfo", pageQuery);
+        return orders;
     }
 
     /**
@@ -210,11 +216,28 @@ public class OrderActivity {
      * Delete order.
      */
     @Request("/order/deleteOrder/${orderId}")
-    @Redirect("/order/listOrders")
-    public void deleteOrder(Integer orderId) {
+    public void deleteOrder(Translet translet,
+                            Integer orderId,
+                            String startDate,
+                            String endDate,
+                            Integer page) {
         if (orderId != null) {
             orderService.deleteOrder(orderId);
         }
+        StringBuilder redirectUrl = new StringBuilder("/order/listOrders");
+        String sep = "?";
+        if (StringUtils.hasText(startDate)) {
+            redirectUrl.append(sep).append("startDate=").append(startDate);
+            sep = "&";
+        }
+        if (StringUtils.hasText(endDate)) {
+            redirectUrl.append(sep).append("endDate=").append(endDate);
+            sep = "&";
+        }
+        if (page != null && page > 1) {
+            redirectUrl.append(sep).append("page=").append(page);
+        }
+        translet.redirect(redirectUrl.toString());
     }
 
 }

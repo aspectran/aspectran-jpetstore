@@ -15,12 +15,12 @@
  */
 package app.jpetstore.common.db.mapper;
 
-import app.jpetstore.common.pagination.PageInfo;
 import app.jpetstore.order.domain.Order;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
 import com.aspectran.mybatis.SqlMapperAccess;
 import com.aspectran.mybatis.SqlMapperProvider;
+import com.aspectran.mybatis.pagination.PageQuery;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -33,9 +33,9 @@ import java.util.List;
 @Mapper
 public interface OrderMapper {
 
-    List<Order> getOrdersByUsername(PageInfo pageInfo);
+    List<Order> getOrdersByUsername(PageQuery pageQuery);
 
-    int getTotalOfOrdersByUsername(PageInfo pageInfo);
+    long getTotalOfOrdersByUsername(PageQuery pageQuery);
 
     Order getOrder(int orderId);
 
@@ -56,13 +56,13 @@ public interface OrderMapper {
         }
 
         @Override
-        public List<Order> getOrdersByUsername(PageInfo pageInfo) {
-            return mapper().getOrdersByUsername(pageInfo);
+        public List<Order> getOrdersByUsername(PageQuery pageQuery) {
+            return mapper().getOrdersByUsername(pageQuery);
         }
 
         @Override
-        public int getTotalOfOrdersByUsername(PageInfo pageInfo) {
-            return mapper().getTotalOfOrdersByUsername(pageInfo);
+        public long getTotalOfOrdersByUsername(PageQuery pageQuery) {
+            return mapper().getTotalOfOrdersByUsername(pageQuery);
         }
 
         @Override
