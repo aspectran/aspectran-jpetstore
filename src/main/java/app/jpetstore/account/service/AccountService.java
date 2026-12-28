@@ -20,6 +20,7 @@ import app.jpetstore.common.db.mapper.AccountMapper;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Bean;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.mybatis.tx.Transactional;
 
 import java.util.Optional;
 
@@ -51,6 +52,7 @@ public class AccountService {
      * Insert account.
      * @param account the account
      */
+    @Transactional
     public void insertAccount(Account account) {
         dao.insertAccount(account);
         dao.insertProfile(account);
@@ -61,6 +63,7 @@ public class AccountService {
      * Update account.
      * @param account the account
      */
+    @Transactional
     public void updateAccount(Account account) {
         dao.updateAccount(account);
         dao.updateProfile(account);
