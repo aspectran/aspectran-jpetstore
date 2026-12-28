@@ -6,5 +6,6 @@
     <include file="${aspectran.basePath:-app}/config/logging/included/logback-accesslog.xml"/>
 
     <logger name="app.jpetstore" level="debug"/>
+    <logger name="app.jpetstore.common.db.mapper.AccountMapper" level="error"/>
 
 </configuration>
