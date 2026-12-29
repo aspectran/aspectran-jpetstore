@@ -31,7 +31,7 @@ public class JPetStoreDemo {
     public static void main(String[] args) {
         try {
             File baseDir = new File(ResourceUtils.getResourceAsFile(""), "../../app");
-            System.setProperty(BASE_PATH_PROPERTY, baseDir.getCanonicalPath()); // for logback
+            System.setProperty(BASE_PATH_PROPERTY, baseDir.getCanonicalPath());
             JLineAspectranShell.main(new String[] { baseDir.getCanonicalPath(), "config/aspectran-config.apon" });
         } catch (IOException e) {
             e.printStackTrace(System.err);
