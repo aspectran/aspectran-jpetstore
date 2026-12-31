@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <property name="LOGGING_DEFAULT_GROUP" value="app"/>
     <property name="LOGGING_ASPECTRAN_LEVEL" value="debug"/>
 
     <include resource="com/aspectran/logging/logback/logback-file.xml"/>
@@ -10,7 +9,8 @@
     <include resource="com/aspectran/logging/logback/logback-console.xml"/>
 
     <logger name="com.aspectran.daemon.command.polling.DefaultFileCommander" level="trace"/>
+
     <logger name="app.jpetstore" level="debug"/>
-    <logger name="app.jpetstore.common.db.mapper.AccountMapper" level="error"/>
+    <logger name="app.jpetstore.common.db.mapper" level="error"/>
 
 </configuration>
