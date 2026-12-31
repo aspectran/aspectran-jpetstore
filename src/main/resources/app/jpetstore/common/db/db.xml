@@ -19,6 +19,7 @@
             <entry name="username">%{classpath:app/jpetstore/common/db/h2/jpetstore.db.properties^username}</entry>
             <entry name="password">%{classpath:app/jpetstore/common/db/h2/jpetstore.db.properties^password}</entry>
         </property>
+        <property name="queryMonitorEnabled" valueType="boolean" value="true"/>
     </bean>
 
     <bean id="sqlSessionTransactionTemplate" class="com.aspectran.mybatis.tx.SqlSessionTransactionTemplate"/>
