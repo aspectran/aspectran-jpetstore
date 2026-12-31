@@ -19,7 +19,7 @@ logging: {
     level: {
         com.aspectran: debug
         app.jpetstore: debug
-        app.jpetstore.common.db.mapper.AccountMapper: error
+        app.jpetstore.common.db.mapper: error
     }
 }
 context: {
