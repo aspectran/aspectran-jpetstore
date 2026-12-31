@@ -5,13 +5,13 @@
 #
 
 # The service name used for installation and management.
-SERVICE_NAME=Aspectow
+SERVICE_NAME=Aspectow-Enterprise
 
 # The name displayed in the Windows Services management console.
-DISPLAY_NAME=Aspectow powered by Aspectran 9
+DISPLAY_NAME=Aspectow Enterprise powered by Aspectran 9
 
 # A brief description of the service.
-DESCRIPTION=Aspectow for Windows Service
+DESCRIPTION=Aspectow Enterprise for Windows Service
 
 # Specifies the path to the Java Development Kit (JDK).
 # If not set, the system's default JAVA_HOME will be used.
