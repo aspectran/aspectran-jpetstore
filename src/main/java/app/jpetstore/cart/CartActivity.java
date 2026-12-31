@@ -62,7 +62,7 @@ public class CartActivity {
      * Removes the item from the cart.
      */
     @RequestToPost("/cart/removeItemFromCart")
-    @Dispatch(name = "cart/Cart", dispatcher = "jspView")
+    @Dispatch("cart/Cart")
     @Action("cart")
     public Cart removeItemFromCart(@NonNull String cartItem) {
         cartService.removeItemFromCart(cartItem);
@@ -73,7 +73,7 @@ public class CartActivity {
      * Removes all items from the cart.
      */
     @RequestToPost("/cart/removeAllItemsFromCart")
-    @Dispatch(name = "cart/Cart", dispatcher = "jspView")
+    @Dispatch("cart/Cart")
     @Action("cart")
     public Cart removeAllItemsFromCart() {
         cartService.removeAllItemsFormCart();
@@ -84,7 +84,7 @@ public class CartActivity {
      * Update cart quantities.
      */
     @RequestToPost("/cart/updateCartQuantities")
-    @Dispatch(name = "cart/Cart", dispatcher = "jspView")
+    @Dispatch("cart/Cart")
     @Action("cart")
     public Cart updateCartQuantities(Translet translet) {
         Iterator<CartItem> cartItems = cartService.getAllCartItems();
@@ -109,12 +109,6 @@ public class CartActivity {
     @Action("cart")
     public Cart viewCart() {
         return cartService.getCart();
-    }
-
-    @Request("/cart/checkOut")
-    @Dispatch("cart/Checkout")
-    public Cart checkOut() {
-        return viewCart();
     }
 
 }
