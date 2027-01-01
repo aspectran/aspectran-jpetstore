@@ -21,7 +21,7 @@
 
 <mapper namespace="app.jpetstore.common.db.mapper.LineItemMapper">
 
-  <select id="getLineItemsByOrderId" resultType="app.jpetstore.order.domain.LineItem">
+  <select id="getLineItemsByOrderId" resultType="LineItem">
     SELECT
       ORDERID,
       LINENUM AS lineNumber,

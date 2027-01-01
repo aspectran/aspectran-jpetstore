@@ -27,33 +27,14 @@ public class DefaultSqlMapperProvider implements SqlMapperProvider {
 
     private final SqlSession simpleSqlSession;
 
-    private final SqlSession batchSqlSession;
-
-    private final SqlSession reuseSqlSession;
-
     @Autowired
-    public DefaultSqlMapperProvider(
-            SimpleSqlSession simpleSqlSession,
-            BatchSqlSession batchSqlSession,
-            ReuseSqlSession reuseSqlSession) {
+    public DefaultSqlMapperProvider(SimpleSqlSession simpleSqlSession) {
         this.simpleSqlSession = simpleSqlSession;
-        this.batchSqlSession = batchSqlSession;
-        this.reuseSqlSession = reuseSqlSession;
     }
 
     @Override
     public SqlSession getSimpleSqlSession() {
         return simpleSqlSession;
-    }
-
-    @Override
-    public SqlSession getBatchSqlSession() {
-        return batchSqlSession;
-    }
-
-    @Override
-    public SqlSession getReuseSqlSession() {
-        return reuseSqlSession;
     }
 
 }

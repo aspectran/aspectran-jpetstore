@@ -21,7 +21,7 @@
 
 <mapper namespace="app.jpetstore.common.db.mapper.OrderMapper">
 
-  <select id="getOrder" resultType="app.jpetstore.order.domain.Order">
+  <select id="getOrder" resultType="Order">
     SELECT
       BILLADDR1 AS billAddress1,
       BILLADDR2 AS billAddress2,
@@ -54,7 +54,7 @@
       AND ORDERS.ORDERID = ORDERSTATUS.ORDERID
   </select>
 
-  <select id="getOrdersByUsername" resultType="app.jpetstore.order.domain.Order">
+  <select id="getOrdersByUsername" resultType="Order">
     SELECT
       BILLADDR1 AS billAddress1,
       BILLADDR2 AS billAddress2,

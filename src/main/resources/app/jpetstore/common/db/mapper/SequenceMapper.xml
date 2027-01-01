@@ -21,7 +21,7 @@
 
 <mapper namespace="app.jpetstore.common.db.mapper.SequenceMapper">
 
-  <select id="getSequence" resultType="app.jpetstore.order.domain.Sequence">
+  <select id="getSequence" resultType="Sequence">
     SELECT name, nextid
     FROM SEQUENCE
     WHERE NAME = #{name}

@@ -23,7 +23,7 @@
 
   <cache flushInterval="60000" size="512" readOnly="true" />
 
-  <select id="getCategory" resultType="app.jpetstore.catalog.domain.Category">
+  <select id="getCategory" resultType="Category">
     SELECT
       CATID AS categoryId,
       NAME,
@@ -32,7 +32,7 @@
     WHERE CATID = #{categoryId}
   </select>
 
-  <select id="getCategoryList" resultType="app.jpetstore.catalog.domain.Category">
+  <select id="getCategoryList" resultType="Category">
     SELECT
       CATID AS categoryId,
       NAME,

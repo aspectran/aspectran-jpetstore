@@ -21,7 +21,7 @@
 
 <mapper namespace="app.jpetstore.common.db.mapper.AccountMapper">
 
-  <select id="getAccountByUsername" resultType="app.jpetstore.account.domain.Account">
+  <select id="getAccountByUsername" resultType="Account">
     SELECT
       SIGNON.USERNAME,
       ACCOUNT.EMAIL,
@@ -47,7 +47,7 @@
       AND PROFILE.FAVCATEGORY = BANNERDATA.FAVCATEGORY
   </select>
 
-  <select id="getAccountByUsernameAndPassword" resultType="app.jpetstore.account.domain.Account">
+  <select id="getAccountByUsernameAndPassword" resultType="Account">
     SELECT
       SIGNON.USERNAME,
       ACCOUNT.EMAIL,
@@ -74,7 +74,7 @@
       AND PROFILE.FAVCATEGORY = BANNERDATA.FAVCATEGORY
   </select>
 
-  <update id="updateAccount" parameterType="app.jpetstore.account.domain.Account">
+  <update id="updateAccount" parameterType="Account">
     UPDATE ACCOUNT SET
       EMAIL = #{email},
       FIRSTNAME = #{firstName},
@@ -90,7 +90,7 @@
     WHERE USERID = #{username}
   </update>
 
-  <insert id="insertAccount" parameterType="app.jpetstore.account.domain.Account">
+  <insert id="insertAccount" parameterType="Account">
     INSERT INTO ACCOUNT
       (EMAIL, FIRSTNAME, LASTNAME, STATUS, ADDR1, ADDR2,
         CITY, STATE, ZIP, COUNTRY, PHONE, USERID)
@@ -99,7 +99,7 @@
         #{city}, #{state}, #{zip}, #{country}, #{phone}, #{username})
   </insert>
 
-  <update id="updateProfile" parameterType="app.jpetstore.account.domain.Account">
+  <update id="updateProfile" parameterType="Account">
     <bind name="listOptionValue" value="_parameter.isListOption() ? 1 : 0" />
     <bind name="bannerOptionValue" value="_parameter.isBannerOption() ? 1 : 0" />
     UPDATE PROFILE SET
@@ -110,19 +110,19 @@
       WHERE USERID = #{username}
   </update>
 
-  <insert id="insertProfile" parameterType="app.jpetstore.account.domain.Account">
+  <insert id="insertProfile" parameterType="Account">
     <bind name="listOptionValue" value="_parameter.isListOption() ? 1 : 0" />
     <bind name="bannerOptionValue" value="_parameter.isBannerOption() ? 1 : 0" />
     INSERT INTO PROFILE (LANGPREF, FAVCATEGORY, MYLISTOPT, BANNEROPT, USERID)
     VALUES (#{languagePreference}, #{favouriteCategoryId}, #{listOptionValue}, #{bannerOptionValue}, #{username})
   </insert>
 
-  <update id="updateSignon" parameterType="app.jpetstore.account.domain.Account">
+  <update id="updateSignon" parameterType="Account">
     UPDATE SIGNON SET PASSWORD = #{password}
     WHERE USERNAME = #{username}
   </update>
 
-  <insert id="insertSignon" parameterType="app.jpetstore.account.domain.Account">
+  <insert id="insertSignon" parameterType="Account">
     INSERT INTO SIGNON (USERNAME, PASSWORD)
     VALUES (#{username}, #{password})
   </insert>

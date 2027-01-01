@@ -24,6 +24,10 @@
         <setting name="jdbcTypeForNull" value="VARCHAR"/>
     </settings>
 
+    <typeAliases>
+        <package name="app.jpetstore"/>
+    </typeAliases>
+
     <environments default="default">
         <environment id="default">
             <transactionManager type="JDBC"/>
